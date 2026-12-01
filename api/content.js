@@ -1,3 +1,4 @@
+import { isAuthenticated } from '../lib/auth.js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import fs from 'fs';
 import path from 'path';
@@ -226,6 +227,8 @@ export default async function handler(req, res) {
 
   // PUT: Save updated school profile (from Admin Panel)
   if (req.method === 'PUT') {
+    if (!isAuthenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
+
     if (!isSupabaseConfigured()) {
       return res.status(503).json({
         error: 'Supabase is not configured yet. Add SUPABASE_URL and SUPABASE_ANON_KEY to your Vercel Environment Variables.'

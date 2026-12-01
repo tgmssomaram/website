@@ -48,7 +48,7 @@ window.AdminModules.settings = {
           </div>\
           <div style="margin-top:20px;padding:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:0.85rem;color:#92400e;line-height:1.5;">\
             <strong>📌 Notice on Environment Variables:</strong><br>\
-            If your deployment uses Vercel environment variables for <code>ADMIN_PASSWORD</code>, updating the password here will update the database, but also ensure you update <code>ADMIN_PASSWORD</code> in your Vercel Dashboard for consistency.\
+            The password cannot be changed here. Change <code>ADMIN_PASSWORD</code> in your Vercel Dashboard, then redeploy.\
           </div>\
         </div>\
       </div>';

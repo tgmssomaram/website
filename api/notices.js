@@ -1,3 +1,4 @@
+import { isAuthenticated } from '../lib/auth.js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 
 export default async function handler(req, res) {
@@ -23,6 +24,8 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
+    if (!isAuthenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
+
     if (!isSupabaseConfigured()) {
       return res.status(503).json({ error: 'Supabase not configured' });
     }

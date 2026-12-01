@@ -90,10 +90,10 @@ window.AdminModules.inquiries = {
       return '\
         <tr>\
           <td style="white-space:nowrap;color:#64748b;font-size:0.8rem;">' + dateStr + '</td>\
-          <td style="font-weight:600;">' + (item.name || 'Anonymous') + '</td>\
-          <td><span class="badge badge-info">' + (item.role || 'Visitor') + '</span></td>\
-          <td style="color:#64748b;">' + (item.contact || '-') + '</td>\
-          <td style="max-width:280px;color:#374151;">' + snippet + '</td>\
+          <td style="font-weight:600;">' + window.AdminAPI.escapeHtml(item.name || 'Anonymous') + '</td>\
+          <td><span class="badge badge-info">' + window.AdminAPI.escapeHtml(item.role || 'Visitor') + '</span></td>\
+          <td style="color:#64748b;">' + window.AdminAPI.escapeHtml(item.contact || '-') + '</td>\
+          <td style="max-width:280px;color:#374151;">' + window.AdminAPI.escapeHtml(snippet) + '</td>\
           <td style="text-align:right;">\
             <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.inquiries.viewDetails(\'' + item.id + '\')">View</button>\
           </td>\
@@ -134,12 +134,12 @@ window.AdminModules.inquiries = {
         <div class="modal-body">\
           <div style="margin-bottom:16px;">\
             <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.05em;margin-bottom:4px;">Sender Name</div>\
-            <div style="font-size:1.1rem;font-weight:700;color:var(--text-primary);">' + (item.name || 'Anonymous') + '</div>\
+            <div style="font-size:1.1rem;font-weight:700;color:var(--text-primary);">' + window.AdminAPI.escapeHtml(item.name || 'Anonymous') + '</div>\
           </div>\
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">\
             <div>\
               <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.05em;margin-bottom:4px;">Role / Interest</div>\
-              <div><span class="badge badge-info">' + (item.role || 'General') + '</span></div>\
+              <div><span class="badge badge-info">' + window.AdminAPI.escapeHtml(item.role || 'General') + '</span></div>\
             </div>\
             <div>\
               <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.05em;margin-bottom:4px;">Date & Time</div>\
@@ -148,11 +148,11 @@ window.AdminModules.inquiries = {
           </div>\
           <div style="margin-bottom:16px;">\
             <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.05em;margin-bottom:4px;">Contact Details</div>\
-            <div style="font-size:1rem;font-weight:600;color:var(--text-primary);">' + (item.contact || 'None provided') + '</div>\
+            <div style="font-size:1rem;font-weight:600;color:var(--text-primary);">' + window.AdminAPI.escapeHtml(item.contact || 'None provided') + '</div>\
           </div>\
           <div style="margin-bottom:20px;">\
             <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.05em;margin-bottom:6px;">Message Content</div>\
-            <div style="background:#f8fafc;padding:16px;border-radius:var(--radius-sm);font-size:0.92rem;line-height:1.55;color:var(--text-primary);white-space:pre-wrap;border:1.5px solid var(--border-color);">' + (item.message || 'No message content.') + '</div>\
+            <div style="background:#f8fafc;padding:16px;border-radius:var(--radius-sm);font-size:0.92rem;line-height:1.55;color:var(--text-primary);white-space:pre-wrap;border:1.5px solid var(--border-color);">' + window.AdminAPI.escapeHtml(item.message || 'No message content.') + '</div>\
           </div>\
           <div class="modal-footer">\
             <button type="button" id="dismiss-inq-btn" class="btn btn-secondary">Close</button>\
@@ -174,15 +174,14 @@ window.AdminModules.inquiries = {
     }
 
     var headers = ['ID', 'Date', 'Name', 'Role', 'Contact', 'Message'];
+    // Quote every text cell and stop spreadsheet apps treating visitor text as a formula.
+    var cell = function(value) {
+      var text = String(value || '');
+      if (/^\s*[=+\-@]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
     var rows = this.data.map(function(item) {
-      return [
-        item.id,
-        item.created_at || '',
-        '"' + (item.name || '').replace(/"/g, '""') + '"',
-        '"' + (item.role || '').replace(/"/g, '""') + '"',
-        '"' + (item.contact || '').replace(/"/g, '""') + '"',
-        '"' + (item.message || '').replace(/"/g, '""') + '"'
-      ].join(',');
+      return [item.id, item.created_at || '', cell(item.name), cell(item.role), cell(item.contact), cell(item.message)].join(',');
     });
 
     var csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');

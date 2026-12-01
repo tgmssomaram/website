@@ -65,6 +65,7 @@ tgms-somaram/
 1. Create a free project at [supabase.com](https://supabase.com/).
 2. Navigate to the **SQL Editor** in your Supabase dashboard.
 3. Open the file [supabase_schema.sql](supabase_schema.sql), copy its contents, paste them into the SQL editor, and click **Run**.
+   Then run [supabase_security_fix.sql](supabase_security_fix.sql) the same way. This is required: it creates the access rules.
 4. This script automatically creates:
    - `school_profiles` — Stores school content, principal details, faculty, and coordinates.
    - `notices` — Stores flash news, circulars, and announcements.
@@ -91,7 +92,8 @@ In the Vercel project configuration, add the following Environment Variables (fr
 * `SUPABASE_ANON_KEY` = `your-anon-key`
 * `SUPABASE_SERVICE_ROLE_KEY` = `your-service-role-key`
 * `ADMIN_EMAIL` = `tgmssomaram.knr@gmail.com`
-* `ADMIN_PASSWORD` = `your-chosen-admin-password`
+* `ADMIN_PASSWORD` = `your-chosen-admin-password` (at least 12 characters)
+* `JWT_SECRET` = a random secret of at least 32 characters (admin login stays disabled without it)
 
 ### Step 3: Deploy
 Click **Deploy**. Your website will be live worldwide on Vercel with high-speed CDN caching and serverless API endpoints connected to your Supabase database!

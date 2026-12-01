@@ -87,7 +87,7 @@ window.AdminModules.dashboard = {
     if (notices && notices.data && notices.data.length) {
       noticesEl.innerHTML = notices.data.slice(0, 5).map(function(n) {
         return '<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:start">' +
-          '<span style="font-size:0.85rem;color:#374151;flex:1;padding-right:12px">' + (n.title || '') + '</span>' +
+          '<span style="font-size:0.85rem;color:#374151;flex:1;padding-right:12px">' + window.AdminAPI.escapeHtml(n.title || '') + '</span>' +
           '<span class="badge ' + (n.is_active ? 'badge-success' : 'badge-danger') + '">' + (n.is_active ? 'Active' : 'Off') + '</span>' +
           '</div>';
       }).join('');
@@ -102,10 +102,10 @@ window.AdminModules.dashboard = {
       inqEl.innerHTML = inq.data.map(function(i) {
         return '<div style="padding:10px 0;border-bottom:1px solid #f1f5f9">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:2px">' +
-          '<strong style="font-size:0.85rem">' + (i.name || 'Anonymous') + '</strong>' +
-          '<span class="badge badge-info">' + (i.role || 'User') + '</span>' +
+          '<strong style="font-size:0.85rem">' + window.AdminAPI.escapeHtml(i.name || 'Anonymous') + '</strong>' +
+          '<span class="badge badge-info">' + window.AdminAPI.escapeHtml(i.role || 'User') + '</span>' +
           '</div>' +
-          '<div style="font-size:0.8rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (i.message || '') + '</div>' +
+          '<div style="font-size:0.8rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + window.AdminAPI.escapeHtml(i.message || '') + '</div>' +
           '</div>';
       }).join('');
     } else {

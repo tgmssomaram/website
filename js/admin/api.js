@@ -2,6 +2,12 @@
 // Plain script, no import/export. Loaded first.
 
 window.AdminAPI = {
+  escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  },
+
   async get(path, params) {
     params = params || {};
     var url = new URL(path, window.location.origin);
