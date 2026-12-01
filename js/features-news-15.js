@@ -253,6 +253,7 @@ window.addEventListener('focus', async function() {
         let p = data.values[PROFILE_KEY];
         if (typeof p === 'string') p = JSON.parse(p);
         window.applyLiveAdminUpdate(p);
+        contentRevision = data.revision;
       }
     }
   } catch {}

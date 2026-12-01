@@ -23,10 +23,15 @@ window.AdminModules.message = {
 
   loadData: async function() {
     var res = await window.AdminAPI.get('/api/admin/principal-message');
-    var msg = (res && res.data) || {};
-    this.data = msg;
     var container = document.getElementById('message-container');
     if (!container) return;
+    // Without the saved message, a blank form could be saved over it.
+    if (!res || !res.data) {
+      container.textContent = 'Could not load the message. Please reload and try again.';
+      return;
+    }
+    var msg = res.data;
+    this.data = msg;
 
     var currentImg = msg.image || '';
 
@@ -39,11 +44,11 @@ window.AdminModules.message = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="pm-title">Heading (English) *</label>\
-                <input type="text" id="pm-title" required value="' + (msg.title || 'Principal’s Message').replace(/"/g, '&quot;') + '" placeholder="e.g. Principal’s Message" />\
+                <input type="text" id="pm-title" required value="' + window.AdminAPI.escapeHtml(msg.title || 'Principal’s Message') + '" placeholder="e.g. Principal’s Message" />\
               </div>\
               <div class="form-group-dash">\
                 <label for="pm-te-title">Heading (Telugu)</label>\
-                <input type="text" id="pm-te-title" value="' + (msg.teluguTitle || 'ప్రిన్సిపాల్ సందేశం').replace(/"/g, '&quot;') + '" placeholder="e.g. ప్రిన్సిపాల్ సందేశం" />\
+                <input type="text" id="pm-te-title" value="' + window.AdminAPI.escapeHtml(msg.teluguTitle || 'ప్రిన్సిపాల్ సందేశం') + '" placeholder="e.g. ప్రిన్సిపాల్ సందేశం" />\
               </div>\
             </div>\
           </div>\
@@ -54,11 +59,11 @@ window.AdminModules.message = {
             <p style="font-size:0.83rem;color:#64748b;margin-bottom:14px;">Leave an empty blank line between paragraphs. URLs automatically turn into clickable links.</p>\
             <div class="form-group-dash">\
               <label for="pm-text">Message in English *</label>\
-              <textarea id="pm-text" rows="7" required style="width:100%;padding:12px;border:1.5px solid var(--border-color);border-radius:8px;font-family:inherit;font-size:0.92rem;line-height:1.6;" placeholder="Write the principal’s inspiring guidance for students, teachers and parents...">' + (msg.text || '') + '</textarea>\
+              <textarea id="pm-text" rows="7" required style="width:100%;padding:12px;border:1.5px solid var(--border-color);border-radius:8px;font-family:inherit;font-size:0.92rem;line-height:1.6;" placeholder="Write the principal’s inspiring guidance for students, teachers and parents...">' + window.AdminAPI.escapeHtml(msg.text || '') + '</textarea>\
             </div>\
             <div class="form-group-dash" style="margin-top:14px;">\
               <label for="pm-te-text">Telugu Translation / సందేశం (Optional)</label>\
-              <textarea id="pm-te-text" rows="5" style="width:100%;padding:12px;border:1.5px solid var(--border-color);border-radius:8px;font-family:inherit;font-size:0.92rem;line-height:1.6;" placeholder="సందేశం తెలుగు అనువాదం ఇక్కడ రాయవచ్చు...">' + (msg.teluguText || '') + '</textarea>\
+              <textarea id="pm-te-text" rows="5" style="width:100%;padding:12px;border:1.5px solid var(--border-color);border-radius:8px;font-family:inherit;font-size:0.92rem;line-height:1.6;" placeholder="సందేశం తెలుగు అనువాదం ఇక్కడ రాయవచ్చు...">' + window.AdminAPI.escapeHtml(msg.teluguText || '') + '</textarea>\
             </div>\
           </div>\
 \
@@ -69,12 +74,12 @@ window.AdminModules.message = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="pm-imp-title" style="color:#78350f;">Highlight Heading</label>\
-                <input type="text" id="pm-imp-title" value="' + (msg.importantTitle || 'Principal FAC · Dr. Bandari Sampath Kumar').replace(/"/g, '&quot;') + '" placeholder="e.g. Principal Important Message" />\
+                <input type="text" id="pm-imp-title" value="' + window.AdminAPI.escapeHtml(msg.importantTitle || 'Principal FAC · Dr. Bandari Sampath Kumar') + '" placeholder="e.g. Principal Important Message" />\
               </div>\
             </div>\
             <div class="form-group-dash">\
               <label for="pm-imp-text" style="color:#78350f;">Highlight Description</label>\
-              <textarea id="pm-imp-text" rows="3" style="width:100%;padding:10px 12px;border:1.5px solid #fde68a;border-radius:8px;font-size:0.9rem;" placeholder="e.g. Admissions for Classes VI to XII are conducted through the state CGG entrance portal...">' + (msg.importantText || '') + '</textarea>\
+              <textarea id="pm-imp-text" rows="3" style="width:100%;padding:10px 12px;border:1.5px solid #fde68a;border-radius:8px;font-size:0.9rem;" placeholder="e.g. Admissions for Classes VI to XII are conducted through the state CGG entrance portal...">' + window.AdminAPI.escapeHtml(msg.importantText || '') + '</textarea>\
             </div>\
           </div>\
 \
@@ -91,19 +96,19 @@ window.AdminModules.message = {
                   <div style="font-size:0.8rem;color:#64748b;">Supports JPG, PNG, WebP (up to 5MB)</div>\
                 </div>\
                 <div id="pm-preview-box" class="upload-preview-container" style="' + (currentImg ? '' : 'display:none;') + '">\
-                  <img id="pm-preview-img" src="' + currentImg + '" class="upload-preview-img" style="max-height:160px;object-fit:cover;" />\
+                  <img id="pm-preview-img" src="' + window.AdminAPI.escapeHtml(currentImg) + '" class="upload-preview-img" style="max-height:160px;object-fit:cover;" />\
                   <button type="button" id="remove-pm-img" class="upload-preview-remove">✕ Remove Photo</button>\
                 </div>\
-                <input type="hidden" id="pm-image-url" value="' + currentImg.replace(/"/g, '&quot;') + '" />\
+                <input type="hidden" id="pm-image-url" value="' + window.AdminAPI.escapeHtml(currentImg) + '" />\
               </div>\
               <div style="flex:1;min-width:260px;">\
                 <div class="form-group-dash">\
                   <label for="pm-img-caption">Photo Caption / Note</label>\
-                  <input type="text" id="pm-img-caption" value="' + (msg.imageCaption || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Dr. Bandari Sampath Kumar addressing parents" />\
+                  <input type="text" id="pm-img-caption" value="' + window.AdminAPI.escapeHtml(msg.imageCaption || '') + '" placeholder="e.g. Dr. Bandari Sampath Kumar addressing parents" />\
                 </div>\
                 <div class="form-group-dash" style="margin-top:12px;">\
                   <label for="pm-img-alt">Accessible Screen Reader Description</label>\
-                  <input type="text" id="pm-img-alt" value="' + (msg.imageAlt || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Principal address at orientation" />\
+                  <input type="text" id="pm-img-alt" value="' + window.AdminAPI.escapeHtml(msg.imageAlt || '') + '" placeholder="e.g. Principal address at orientation" />\
                 </div>\
               </div>\
             </div>\

@@ -33,6 +33,13 @@ window.AdminModules.strength = {
 
   loadData: async function() {
     var res = await window.AdminAPI.get('/api/admin/strength');
+    // Without the saved numbers, the defaults below could be saved over them.
+    if (!res || !res.data) {
+      var content = document.getElementById('strength-content');
+      if (content) content.textContent = 'Could not load the numbers. Please reload and try again.';
+      document.getElementById('strength-save-btn').disabled = true;
+      return;
+    }
     var raw = (res && res.data) || {
       year: '2026–27',
       groups: [
@@ -55,7 +62,7 @@ window.AdminModules.strength = {
     var html = '\
       <div style="margin-bottom:24px;display:flex;align-items:center;gap:16px;">\
         <label for="str-academic-year" style="font-weight:700;color:var(--text-primary);font-size:0.95rem;">Academic Year:</label>\
-        <input type="text" id="str-academic-year" value="' + (this.data.year || '2026–27') + '" style="max-width:180px;padding:8px 14px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-weight:600;" />\
+        <input type="text" id="str-academic-year" value="' + window.AdminAPI.escapeHtml(this.data.year || '2026–27') + '" style="max-width:180px;padding:8px 14px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-weight:600;" />\
       </div>';
 
     var self = this;
@@ -63,7 +70,7 @@ window.AdminModules.strength = {
       html += '\
         <div style="margin-bottom:28px;border:1px solid var(--border-color);border-radius:var(--radius-md);overflow:hidden;">\
           <div style="background:#f8fafc;padding:12px 18px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">\
-            <h3 style="font-size:1rem;font-weight:700;color:var(--text-primary);margin:0;">' + group.title + '</h3>\
+            <h3 style="font-size:1rem;font-weight:700;color:var(--text-primary);margin:0;">' + window.AdminAPI.escapeHtml(group.title) + '</h3>\
             <span id="group-subtotal-' + gIdx + '" class="badge badge-success" style="font-size:0.85rem;padding:4px 10px;">Subtotal: 0</span>\
           </div>\
           <div style="overflow-x:auto;">\
@@ -84,7 +91,7 @@ window.AdminModules.strength = {
         var rowTotal = boys + girls;
         html += '\
           <tr style="border-bottom:1px solid var(--border-light);">\
-            <td style="padding:10px 16px;font-weight:600;color:var(--text-primary);">' + row[0] + '</td>\
+            <td style="padding:10px 16px;font-weight:600;color:var(--text-primary);">' + window.AdminAPI.escapeHtml(row[0]) + '</td>\
             <td style="padding:8px 16px;">\
               <input type="number" min="0" max="999" class="str-input" data-group="' + gIdx + '" data-row="' + rIdx + '" data-col="1" value="' + boys + '" style="width:90px;padding:6px 10px;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-weight:600;" />\
             </td>\

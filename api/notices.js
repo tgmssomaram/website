@@ -1,13 +1,9 @@
 import { isAuthenticated } from '../lib/auth.js';
+import { HttpError, readJson, withGuards } from '../lib/http.js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
+import { date, text } from '../lib/validate.js';
 
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-
+async function handler(req, res) {
   if (req.method === 'GET') {
     if (isSupabaseConfigured()) {
       try {
@@ -25,25 +21,26 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     if (!isAuthenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
+    if (!isSupabaseConfigured()) throw new HttpError(503, 'Supabase not configured');
 
-    if (!isSupabaseConfigured()) {
-      return res.status(503).json({ error: 'Supabase not configured' });
-    }
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const body = readJson(req);
+    const title = text(body.title, 'Title', { min: 1 });
     const { data, error } = await supabase
       .from('notices')
       .insert([{
-        title: body.title,
-        detail: body.detail || body.title,
-        date: body.date || new Date().toISOString().slice(0, 10),
+        title,
+        detail: text(body.detail, 'Details', { max: 5000 }) || title,
+        date: body.date ? date(body.date) : new Date().toISOString().slice(0, 10),
         is_active: true
       }])
       .select()
       .single();
 
-    if (error) return res.status(500).json({ error: error.message });
+    if (error) throw error;
     return res.status(201).json({ notice: data });
   }
 
   return res.status(405).json({ error: 'Method not allowed' });
 }
+
+export default withGuards(handler);

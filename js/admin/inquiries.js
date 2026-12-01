@@ -95,7 +95,7 @@ window.AdminModules.inquiries = {
           <td style="color:#64748b;">' + window.AdminAPI.escapeHtml(item.contact || '-') + '</td>\
           <td style="max-width:280px;color:#374151;">' + window.AdminAPI.escapeHtml(snippet) + '</td>\
           <td style="text-align:right;">\
-            <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.inquiries.viewDetails(\'' + item.id + '\')">View</button>\
+            <button class="btn btn-sm btn-secondary" data-id="' + window.AdminAPI.escapeHtml(item.id) + '" onclick="window.AdminModules.inquiries.viewDetails(this.dataset.id)">View</button>\
           </td>\
         </tr>';
     }).join('');
@@ -184,14 +184,15 @@ window.AdminModules.inquiries = {
       return [item.id, item.created_at || '', cell(item.name), cell(item.role), cell(item.contact), cell(item.message)].join(',');
     });
 
-    var csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-    var encodedUri = encodeURI(csvContent);
+    var csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    var csvUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     var link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', csvUrl);
     link.setAttribute('download', 'tgms_somaram_inquiries_' + new Date().toISOString().split('T')[0] + '.csv');
     document.body.appendChild(link);
     link.click();
     link.remove();
+    setTimeout(function() { URL.revokeObjectURL(csvUrl); }, 30000);
     window.AdminAPI.showToast('CSV downloaded', 'success');
   }
 };

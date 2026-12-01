@@ -82,22 +82,22 @@ window.AdminModules.gallery = {
         return '\
           <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border-color);transition:transform 0.2s, box-shadow 0.2s;">\
             <div style="position:relative;height:190px;background:#0f172a;overflow:hidden;">\
-              <img src="' + item.image_url + '" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onerror="this.src=\'/images/munagala-campus-background.jpg\'" />\
+              <img src="' + window.AdminAPI.escapeHtml(item.image_url) + '" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onerror="this.src=\'/images/munagala-campus-background.jpg\'" />\
               <span class="badge ' + (item.is_active ? 'badge-success' : 'badge-danger') + '" style="position:absolute;top:12px;right:12px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">\
                 ' + (item.is_active ? '● Live' : '○ Hidden') + '\
               </span>\
               <span class="badge" style="position:absolute;bottom:12px;left:12px;box-shadow:0 2px 8px rgba(0,0,0,0.2);' + badgeColor + 'font-weight:600;">\
-                ' + badgeIcon + cat + '\
+                ' + badgeIcon + window.AdminAPI.escapeHtml(cat) + '\
               </span>\
             </div>\
             <div style="padding:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between;">\
               <div>\
-                <h4 style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;word-break:break-word;">' + (item.title || 'Untitled Photo') + '</h4>\
-                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;line-height:1.45;">' + (item.caption || 'No caption provided.') + '</p>\
+                <h4 style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;word-break:break-word;">' + window.AdminAPI.escapeHtml(item.title || 'Untitled Photo') + '</h4>\
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;line-height:1.45;">' + window.AdminAPI.escapeHtml(item.caption || 'No caption provided.') + '</p>\
               </div>\
               <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--border-light);">\
-                <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.gallery.editItem(\'' + item.id + '\')">✏️ Edit</button>\
-                <button class="btn btn-sm btn-danger" onclick="window.AdminModules.gallery.deleteItem(\'' + item.id + '\')">🗑️ Delete</button>\
+                <button class="btn btn-sm btn-secondary" data-id="' + window.AdminAPI.escapeHtml(item.id) + '" onclick="window.AdminModules.gallery.editItem(this.dataset.id)">✏️ Edit</button>\
+                <button class="btn btn-sm btn-danger" data-id="' + window.AdminAPI.escapeHtml(item.id) + '" onclick="window.AdminModules.gallery.deleteItem(this.dataset.id)">🗑️ Delete</button>\
               </div>\
             </div>\
           </div>';
@@ -154,27 +154,27 @@ window.AdminModules.gallery = {
                 <input type="file" id="gallery-file-input" accept="image/*" style="display:none;" />\
                 <span class="upload-zone-icon">☁️</span>\
                 <div class="upload-zone-text">Drag & drop your photo here, or <span>Browse</span></div>\
-                <div class="upload-zone-subtext">Supports JPG, PNG, WebP up to 10MB</div>\
+                <div class="upload-zone-subtext">Supports JPG, PNG, WebP up to 10MB (large photos are made smaller automatically)</div>\
               </div>\
               \
               <div id="gallery-preview-box" class="upload-preview-container" style="' + (currentImageUrl ? '' : 'display:none;') + '">\
-                <img id="gallery-preview-img" src="' + currentImageUrl + '" class="upload-preview-img" />\
+                <img id="gallery-preview-img" src="' + window.AdminAPI.escapeHtml(currentImageUrl) + '" class="upload-preview-img" />\
                 <button type="button" id="remove-gallery-img" class="upload-preview-remove">✕ Change Photo</button>\
               </div>\
               \
               <div id="upload-status" style="margin-top:8px;font-size:0.82rem;font-weight:600;color:var(--primary-hover);display:none;"></div>\
               \
-              <input type="hidden" id="gallery-image-url" value="' + currentImageUrl + '" />\
+              <input type="hidden" id="gallery-image-url" value="' + window.AdminAPI.escapeHtml(currentImageUrl) + '" />\
               \
               <button type="button" class="upload-toggle-url" id="toggle-url-mode">Or enter image web URL manually</button>\
               <div id="manual-url-container" style="display:none;margin-top:10px;">\
-                <input type="text" id="gallery-url-manual" value="' + currentImageUrl + '" placeholder="https://example.com/photo.jpg or /images/..." style="width:100%;padding:10px 14px;border:1.5px solid var(--border-color);border-radius:8px;font-size:0.88rem;" />\
+                <input type="text" id="gallery-url-manual" value="' + window.AdminAPI.escapeHtml(currentImageUrl) + '" placeholder="https://example.com/photo.jpg or /images/..." style="width:100%;padding:10px 14px;border:1.5px solid var(--border-color);border-radius:8px;font-size:0.88rem;" />\
               </div>\
             </div>\
             \
             <div class="form-group-dash">\
               <label for="gallery-title">Photo Title *</label>\
-              <input type="text" id="gallery-title" required value="' + (item?.title || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Science Exhibition & Lab Experiments" />\
+              <input type="text" id="gallery-title" required value="' + window.AdminAPI.escapeHtml(item?.title || '') + '" placeholder="e.g. Science Exhibition & Lab Experiments" />\
             </div>\
             \
             <div class="form-row">\
@@ -196,7 +196,7 @@ window.AdminModules.gallery = {
             \
             <div class="form-group-dash">\
               <label for="gallery-caption">Caption / Description (Optional)</label>\
-              <textarea id="gallery-caption" rows="2" placeholder="Brief note about this event or activity...">' + (item?.caption || '') + '</textarea>\
+              <textarea id="gallery-caption" rows="2" placeholder="Brief note about this event or activity...">' + window.AdminAPI.escapeHtml(item?.caption || '') + '</textarea>\
             </div>\
             \
             <div class="modal-footer">\

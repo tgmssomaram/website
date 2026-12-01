@@ -53,8 +53,36 @@ window.AdminAPI = {
     return r.json();
   },
 
+  // The server takes JPG, PNG or WebP up to 3 MB. Anything else becomes a smaller JPG.
+  async prepareImage(file) {
+    var maxBytes = 3 * 1024 * 1024;
+    var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (allowed.includes(file.type) && file.size <= maxBytes) return file;
+    var bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch (err) {
+      throw new Error('Please choose a JPG, PNG or WebP photo');
+    }
+    var scale = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    for (var quality of [0.85, 0.7, 0.5]) {
+      var blob = await new Promise(function(done) { canvas.toBlob(done, 'image/jpeg', quality); });
+      if (blob && blob.size <= maxBytes) return blob;
+    }
+    throw new Error('This photo is too large. Please choose a smaller one.');
+  },
+
   async uploadImage(file, folder) {
     folder = folder || 'general';
+    if (file && file.size <= 10 * 1024 * 1024) file = await this.prepareImage(file);
     return new Promise(function(resolve, reject) {
       if (!file) return reject(new Error('No file selected'));
       if (file.size > 10 * 1024 * 1024) {
@@ -65,9 +93,9 @@ window.AdminAPI = {
         try {
           var res = await window.AdminAPI.post('/api/admin/upload', {
             data: reader.result,
-            name: file.name,
             folder: folder
           });
+          if (!res || !res.success) throw new Error((res && res.error) || 'Upload failed');
           resolve(res);
         } catch (err) {
           reject(err);

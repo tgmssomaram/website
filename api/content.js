@@ -1,9 +1,11 @@
 import { isAuthenticated } from '../lib/auth.js';
+import { HttpError, readJson, withGuards } from '../lib/http.js';
+import { PROFILE_KEY, readProfile, saveProfile } from '../lib/profile-store.js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import fs from 'fs';
 import path from 'path';
 
-const PROFILE_KEY = 'tgms_profile_tgms-somaram';
+const MAX_PROFILE_SIZE = 4 * 1024 * 1024;
 
 function getFallbackData() {
   try {
@@ -15,16 +17,9 @@ function getFallbackData() {
   return null;
 }
 
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
   res.setHeader('Pragma', 'no-cache');
-
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
 
   // GET: Real-time sync of school profile + active faculty + gallery + notices
   if (req.method === 'GET') {
@@ -52,6 +47,11 @@ export default async function handler(req, res) {
             .eq('is_active', true)
             .order('created_at', { ascending: false })
         ]);
+
+        if (profileRes.error) throw profileRes.error;
+        // If another table fails, still show the saved profile, but do not let this partial copy be saved.
+        const failed = [facultyRes, galleryRes, noticesRes].find((r) => r.error);
+        if (failed) console.error('Partial content load:', failed.error);
 
         let profileValues = profileRes.data?.values || getFallbackData() || {};
         if (typeof profileValues === 'string') {
@@ -131,7 +131,7 @@ export default async function handler(req, res) {
             profileValues.principal.phone = profileValues.principal.phone || '08727-285222';
             if (princ.photo_url) profileValues.principalPhoto = princ.photo_url;
           }
-        } else {
+        } else if (!facultyRes.error) {
           profileValues.guest = [];
           profileValues.vocational = [];
           profileValues.support = [];
@@ -208,7 +208,7 @@ export default async function handler(req, res) {
           values: {
             [PROFILE_KEY]: JSON.stringify(profileValues)
           },
-          revision: profileRes.data?.revision || 1
+          revision: failed ? -1 : (profileRes.data?.revision || 0)
         });
       } catch (err) {
         console.error('Supabase query error in api/content:', err);
@@ -221,7 +221,8 @@ export default async function handler(req, res) {
       values: {
         [PROFILE_KEY]: JSON.stringify(localData || {})
       },
-      revision: 1
+      // Revision -1 never matches a saved profile, so this fallback cannot overwrite one.
+      revision: -1
     });
   }
 
@@ -235,50 +236,38 @@ export default async function handler(req, res) {
       });
     }
 
+    const body = readJson(req);
+    const valuesObj = body.values || {};
+    let parsed = valuesObj[PROFILE_KEY] || valuesObj;
     try {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-      const valuesObj = body.values || {};
-      const profileData = valuesObj[PROFILE_KEY] || valuesObj;
-      const parsed = typeof profileData === 'string' ? JSON.parse(profileData) : profileData;
-      const nextRevision = (body.revision || 1) + 1;
-
-      const { data, error } = await supabase
-        .from('school_profiles')
-        .upsert({
-          id: PROFILE_KEY,
-          profile_key: PROFILE_KEY,
-          values: parsed,
-          revision: nextRevision,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'profile_key' })
-        .select()
-        .single();
-
-      if (error) {
-        console.error('Failed to update Supabase school profile:', error);
-        return res.status(500).json({ error: error.message });
-      }
-
-      // Also update local file if present
-      try {
-        const localPath = path.join(process.cwd(), 'data', 'school-data.json');
-        if (fs.existsSync(localPath)) {
-          fs.writeFileSync(localPath, JSON.stringify(parsed, null, 2), 'utf-8');
-        }
-      } catch (writeErr) {
-        console.warn('Could not write local data/school-data.json:', writeErr.message);
-      }
-
-      return res.status(200).json({
-        success: true,
-        revision: nextRevision,
-        data
-      });
-    } catch (err) {
-      console.error('Content update error:', err);
-      return res.status(500).json({ error: err.message });
+      if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+    } catch {
+      throw new HttpError(400, 'Invalid school profile');
     }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Object.keys(parsed).length) {
+      throw new HttpError(400, 'Invalid school profile');
+    }
+    if (JSON.stringify(parsed).length > MAX_PROFILE_SIZE) throw new HttpError(413, 'The school profile is too large');
+
+    // Only save over the version this page loaded, so a newer change is not lost.
+    const current = await readProfile();
+    const data = body.revision === current.revision ? await saveProfile(current, parsed) : null;
+    if (!data) throw new HttpError(409, 'The school profile has changed. Reload the page and try again.');
+
+    // Also update local file if present
+    try {
+      const localPath = path.join(process.cwd(), 'data', 'school-data.json');
+      if (fs.existsSync(localPath)) {
+        fs.writeFileSync(localPath, JSON.stringify(parsed, null, 2), 'utf-8');
+      }
+    } catch (writeErr) {
+      console.warn('Could not write local data/school-data.json:', writeErr.message);
+    }
+
+    return res.status(200).json({ success: true, revision: data.revision, data });
   }
 
   return res.status(405).json({ error: 'Method not allowed' });
 }
+
+export default withGuards(handler);

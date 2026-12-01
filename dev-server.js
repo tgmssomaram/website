@@ -27,11 +27,23 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = process.env.PORT || 3000;
+const MAX_BODY = 4.5 * 1024 * 1024; // same as Vercel
+
+// Only these can be opened in a browser. Everything else, such as .env, stays private.
+const PUBLIC_FOLDERS = ['admin', 'css', 'data', 'downloads', 'images', 'js'];
+const PUBLIC_FILES = /^(index|google[0-9a-f]+)\.html$|^(manifest\.json|robots\.txt|sitemap\.xml|favicon\.ico)$/;
+
+function isPublic(filePath) {
+  const parts = path.relative(__dirname, filePath).split(path.sep);
+  if (parts.some((part) => part.startsWith('.'))) return false;
+  return parts.length === 1 ? PUBLIC_FILES.test(parts[0]) : PUBLIC_FOLDERS.includes(parts[0]);
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -64,9 +76,19 @@ const server = http.createServer(async (req, res) => {
 
   // Handle API routes
   if (pathname.startsWith('/api/')) {
-    let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
+    const chunks = [];
+    let size = 0;
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size <= MAX_BODY) chunks.push(chunk);
+    });
     req.on('end', async () => {
+      if (size > MAX_BODY) {
+        res.status(413).json({ error: 'Request is too large' });
+        return;
+      }
+      // Join the chunks before decoding, so Telugu letters split between them are not damaged.
+      const bodyData = Buffer.concat(chunks).toString('utf8');
       if (bodyData) {
         try {
           req.body = JSON.parse(bodyData);
@@ -91,7 +113,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
-      if (!fs.existsSync(apiFile)) {
+      if (!apiFile.startsWith(path.join(__dirname, 'api') + path.sep) || !fs.existsSync(apiFile)) {
         res.status(404).json({ error: `API route not found: ${pathname}` });
         return;
       }
@@ -128,8 +150,8 @@ const server = http.createServer(async (req, res) => {
 
   let filePath = path.join(__dirname, pathname);
 
-  // Fallback to index.html for root client routes
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  // Fallback to index.html for root client routes and anything private
+  if (!isPublic(filePath) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     filePath = path.join(__dirname, 'index.html');
   }
 
@@ -150,7 +172,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, '127.0.0.1', () => {
   console.log(`\n======================================================`);
   console.log(`🚀 TGMS Somaram Website & Admin Portal is running!`);
   console.log(`🔗 Website:      http://localhost:${PORT}/`);

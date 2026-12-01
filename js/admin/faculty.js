@@ -155,28 +155,28 @@ window.AdminModules.faculty = {
           <td>\
             <div style="display:flex;align-items:center;gap:12px;">\
               <div style="width:40px;height:40px;border-radius:50%;background:#e2e8f0;overflow:hidden;flex-shrink:0;border:1.5px solid var(--border-color);display:flex;align-items:center;justify-content:center;">\
-                ' + (f.photo_url ? '<img src="' + f.photo_url + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'/images/telangana-emblem-trimmed.svg\'">' : '<span style="font-size:1.2rem;">👤</span>') + '\
+                ' + (f.photo_url ? '<img src="' + window.AdminAPI.escapeHtml(f.photo_url) + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'/images/telangana-emblem-trimmed.svg\'">' : '<span style="font-size:1.2rem;">👤</span>') + '\
               </div>\
               <div>\
-                <div style="font-weight:700;color:var(--text-primary);">' + (f.name || '') + '</div>\
+                <div style="font-weight:700;color:var(--text-primary);">' + window.AdminAPI.escapeHtml(f.name || '') + '</div>\
               </div>\
             </div>\
           </td>\
           <td style="font-weight:600;color:var(--text-secondary);">\
-            <div>' + (f.designation || '-') + '</div>\
+            <div>' + window.AdminAPI.escapeHtml(f.designation || '-') + '</div>\
             <div style="margin-top:4px;">' + self.getCategoryBadge(f.category) + '</div>\
           </td>\
-          <td><span class="badge badge-info">' + (f.subject || '-') + '</span></td>\
-          <td style="color:var(--text-muted);font-size:0.85rem;">' + (f.qualification || '-') + '</td>\
+          <td><span class="badge badge-info">' + window.AdminAPI.escapeHtml(f.subject || '-') + '</span></td>\
+          <td style="color:var(--text-muted);font-size:0.85rem;">' + window.AdminAPI.escapeHtml(f.qualification || '-') + '</td>\
           <td>\
-            <button class="badge ' + (f.is_active ? 'badge-success' : 'badge-danger') + '" style="cursor:pointer;border:none;" onclick="window.AdminModules.faculty.toggleStatus(\'' + f.id + '\', ' + f.is_active + ')">\
+            <button class="badge ' + (f.is_active ? 'badge-success' : 'badge-danger') + '" style="cursor:pointer;border:none;" data-id="' + window.AdminAPI.escapeHtml(f.id) + '" onclick="window.AdminModules.faculty.toggleStatus(this.dataset.id, ' + Boolean(f.is_active) + ')">\
               ' + (f.is_active ? '● Active' : '○ Hidden') + '\
             </button>\
           </td>\
           <td style="text-align:right;">\
             <div style="display:flex;gap:6px;justify-content:flex-end;">\
-              <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.faculty.editFaculty(\'' + f.id + '\')">✏️ Edit</button>\
-              <button class="btn btn-sm btn-danger" onclick="window.AdminModules.faculty.deleteFaculty(\'' + f.id + '\')">🗑️</button>\
+              <button class="btn btn-sm btn-secondary" data-id="' + window.AdminAPI.escapeHtml(f.id) + '" onclick="window.AdminModules.faculty.editFaculty(this.dataset.id)">✏️ Edit</button>\
+              <button class="btn btn-sm btn-danger" data-id="' + window.AdminAPI.escapeHtml(f.id) + '" onclick="window.AdminModules.faculty.deleteFaculty(this.dataset.id)">🗑️</button>\
             </div>\
           </td>\
         </tr>';
@@ -238,17 +238,17 @@ window.AdminModules.faculty = {
               </div>\
               \
               <div id="faculty-preview-box" class="upload-preview-container" style="background:#f8fafc;' + (currentPhotoUrl ? '' : 'display:none;') + '">\
-                <img id="faculty-preview-img" src="' + currentPhotoUrl + '" class="upload-preview-img" style="max-height:180px;object-fit:cover;border-radius:50%;width:140px;height:140px;margin:16px 0;border:3px solid var(--primary);" />\
+                <img id="faculty-preview-img" src="' + window.AdminAPI.escapeHtml(currentPhotoUrl) + '" class="upload-preview-img" style="max-height:180px;object-fit:cover;border-radius:50%;width:140px;height:140px;margin:16px 0;border:3px solid var(--primary);" />\
                 <button type="button" id="remove-faculty-img" class="upload-preview-remove">✕ Change Photo</button>\
               </div>\
               \
               <div id="faculty-upload-status" style="margin-top:8px;font-size:0.82rem;font-weight:600;color:var(--primary-hover);display:none;"></div>\
               \
-              <input type="hidden" id="faculty-photo" value="' + currentPhotoUrl + '" />\
+              <input type="hidden" id="faculty-photo" value="' + window.AdminAPI.escapeHtml(currentPhotoUrl) + '" />\
               \
               <button type="button" class="upload-toggle-url" id="toggle-faculty-url-mode">Or enter photo web URL manually</button>\
               <div id="manual-faculty-url-container" style="display:none;margin-top:10px;">\
-                <input type="text" id="faculty-url-manual" value="' + currentPhotoUrl + '" placeholder="https://example.com/photo.jpg or /images/..." style="width:100%;padding:10px 14px;border:1.5px solid var(--border-color);border-radius:8px;font-size:0.88rem;" />\
+                <input type="text" id="faculty-url-manual" value="' + window.AdminAPI.escapeHtml(currentPhotoUrl) + '" placeholder="https://example.com/photo.jpg or /images/..." style="width:100%;padding:10px 14px;border:1.5px solid var(--border-color);border-radius:8px;font-size:0.88rem;" />\
               </div>\
             </div>\
             \
@@ -271,11 +271,11 @@ window.AdminModules.faculty = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="faculty-name">Full Name *</label>\
-                <input type="text" id="faculty-name" required value="' + (item?.name || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Dr. Bandari Sampath Kumar" />\
+                <input type="text" id="faculty-name" required value="' + window.AdminAPI.escapeHtml(item?.name || '') + '" placeholder="e.g. Dr. Bandari Sampath Kumar" />\
               </div>\
               <div class="form-group-dash">\
                 <label for="faculty-designation">Designation *</label>\
-                <input type="text" id="faculty-designation" list="designation-suggestions" required value="' + (item?.designation || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Principal FAC / PGT Mathematics" />\
+                <input type="text" id="faculty-designation" list="designation-suggestions" required value="' + window.AdminAPI.escapeHtml(item?.designation || '') + '" placeholder="e.g. Principal FAC / PGT Mathematics" />\
                 <datalist id="designation-suggestions"></datalist>\
               </div>\
             </div>\
@@ -283,11 +283,11 @@ window.AdminModules.faculty = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="faculty-subject">Subject</label>\
-                <input type="text" id="faculty-subject" value="' + (item?.subject || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Mathematics / Botany / English" />\
+                <input type="text" id="faculty-subject" value="' + window.AdminAPI.escapeHtml(item?.subject || '') + '" placeholder="e.g. Mathematics / Botany / English" />\
               </div>\
               <div class="form-group-dash">\
                 <label for="faculty-qualification">Qualification</label>\
-                <input type="text" id="faculty-qualification" value="' + (item?.qualification || '').replace(/"/g, '&quot;') + '" placeholder="e.g. M.Sc., B.Ed., SET" />\
+                <input type="text" id="faculty-qualification" value="' + window.AdminAPI.escapeHtml(item?.qualification || '') + '" placeholder="e.g. M.Sc., B.Ed., SET" />\
               </div>\
             </div>\
             \

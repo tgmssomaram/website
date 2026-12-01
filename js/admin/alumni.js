@@ -136,7 +136,10 @@ window.AdminModules.alumni = {
               photoUrl = upRes.url;
             }
           } catch (uploadErr) {
-            console.warn('Alumni photo upload warning:', uploadErr);
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Save Alumni';
+            window.AdminAPI.showToast('Photo not uploaded: ' + uploadErr.message, 'error');
+            return;
           }
         }
 
@@ -253,22 +256,22 @@ window.AdminModules.alumni = {
         <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;padding:20px;border-top:3px solid ' + (item.approved ? '#10b981' : '#f59e0b') + ';">\
           <div>\
             <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;">\
-              <img src="' + photoSrc + '" alt="' + (item.name || 'Alumni').replace(/"/g, '&quot;') + '" style="width:64px;height:76px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;" onerror="this.src=\'/images/rmsa-logo-trimmed.svg\'" />\
+              <img src="' + window.AdminAPI.escapeHtml(photoSrc) + '" alt="' + window.AdminAPI.escapeHtml(item.name || 'Alumni') + '" style="width:64px;height:76px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;" onerror="this.src=\'/images/rmsa-logo-trimmed.svg\'" />\
               <div style="flex:1;">\
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;">\
-                  <h3 style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin:0;">' + (item.name || '') + '</h3>\
+                  <h3 style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin:0;">' + window.AdminAPI.escapeHtml(item.name || '') + '</h3>\
                   <span class="badge ' + badgeClass + '" style="font-size:0.75rem;">' + badgeText + '</span>\
                 </div>\
-                <p style="font-size:0.85rem;font-weight:600;color:#64748b;margin:4px 0 0;">' + (item.batch ? 'Batch: ' + item.batch : '') + '</p>\
+                <p style="font-size:0.85rem;font-weight:600;color:#64748b;margin:4px 0 0;">' + (item.batch ? 'Batch: ' + window.AdminAPI.escapeHtml(item.batch) : '') + '</p>\
               </div>\
             </div>\
-            <p style="font-size:0.88rem;color:#475569;line-height:1.5;margin:0 0 16px;">' + (item.achievement || 'No achievement details recorded.') + '</p>\
+            <p style="font-size:0.88rem;color:#475569;line-height:1.5;margin:0 0 16px;">' + window.AdminAPI.escapeHtml(item.achievement || 'No achievement details recorded.') + '</p>\
           </div>\
           <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border-light);">\
-            <button type="button" class="btn btn-secondary-dash" style="font-size:0.82rem;padding:6px 12px;" onclick=\'window.AdminModules.alumni.editItem("' + item.id + '")\'>✏️ Edit</button>\
+            <button type="button" class="btn btn-secondary-dash" style="font-size:0.82rem;padding:6px 12px;" data-id="' + window.AdminAPI.escapeHtml(item.id) + '" onclick="window.AdminModules.alumni.editItem(this.dataset.id)">✏️ Edit</button>\
             <div style="display:flex;gap:8px;">\
-              <button type="button" class="btn btn-secondary-dash" style="font-size:0.82rem;padding:6px 10px;" onclick=\'window.AdminModules.alumni.toggleApproval("' + item.id + '")\'>' + (item.approved ? 'Hide' : 'Publish') + '</button>\
-              <button type="button" class="btn btn-secondary-dash" style="font-size:0.82rem;padding:6px 10px;color:#dc2626;" onclick=\'window.AdminModules.alumni.deleteItem("' + item.id + '")\'>🗑️</button>\
+              <button type="button" class="btn btn-secondary-dash" style="font-size:0.82rem;padding:6px 10px;" data-id="' + window.AdminAPI.escapeHtml(item.id) + '" onclick="window.AdminModules.alumni.toggleApproval(this.dataset.id)">' + (item.approved ? 'Hide' : 'Publish') + '</button>\
+              <button type="button" class="btn btn-secondary-dash" style="font-size:0.82rem;padding:6px 10px;color:#dc2626;" data-id="' + window.AdminAPI.escapeHtml(item.id) + '" onclick="window.AdminModules.alumni.deleteItem(this.dataset.id)">🗑️</button>\
             </div>\
           </div>\
         </div>';

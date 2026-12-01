@@ -1,3 +1,4 @@
+import { withGuards } from '../../lib/http.js';
 import loginHandler from '../../lib/admin/login.js';
 import sessionHandler from '../../lib/admin/session.js';
 import statsHandler from '../../lib/admin/stats.js';
@@ -29,22 +30,16 @@ const routes = {
   'principal-message': principalMessageHandler
 };
 
-export const config = {
-  api: {
-    bodyParser: {
-      sizeLimit: '10mb'
-    }
-  }
-};
-
-export default async function handler(req, res) {
+async function handler(req, res) {
   const route = req.query?.route || req.url?.split('?')[0].split('/').filter(Boolean).pop();
-  const target = routes[route];
+  const target = Object.hasOwn(routes, route) ? routes[route] : null;
 
   if (!target) {
-    return res.status(404).json({ error: `Admin route not found: ${route}` });
+    return res.status(404).json({ error: 'Admin route not found' });
   }
 
   return target(req, res);
 }
+
+export default withGuards(handler);
 

@@ -55,17 +55,17 @@ window.AdminModules.notices = {
       return '\
         <tr>\
           <td>\
-            <button class="badge ' + (n.is_active ? 'badge-success' : 'badge-danger') + '" style="cursor:pointer;border:none;" onclick="window.AdminModules.notices.toggleStatus(\'' + n.id + '\', ' + n.is_active + ')">\
+            <button class="badge ' + (n.is_active ? 'badge-success' : 'badge-danger') + '" style="cursor:pointer;border:none;" data-id="' + window.AdminAPI.escapeHtml(n.id) + '" onclick="window.AdminModules.notices.toggleStatus(this.dataset.id, ' + Boolean(n.is_active) + ')">\
               ' + (n.is_active ? '● Active' : '○ Inactive') + '\
             </button>\
           </td>\
-          <td style="font-weight:600;max-width:320px;word-break:break-word;">' + (n.title || '') + '</td>\
-          <td style="max-width:280px;word-break:break-word;color:#64748b;">' + (n.detail || '-') + '</td>\
-          <td style="white-space:nowrap;color:#64748b;">' + (n.date || '-') + '</td>\
+          <td style="font-weight:600;max-width:320px;word-break:break-word;">' + window.AdminAPI.escapeHtml(n.title || '') + '</td>\
+          <td style="max-width:280px;word-break:break-word;color:#64748b;">' + window.AdminAPI.escapeHtml(n.detail || '-') + '</td>\
+          <td style="white-space:nowrap;color:#64748b;">' + window.AdminAPI.escapeHtml(n.date || '-') + '</td>\
           <td style="text-align:right;">\
             <div class="table-actions" style="justify-content:flex-end;">\
-              <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.notices.editNotice(\'' + n.id + '\')">✏️ Edit</button>\
-              <button class="btn btn-sm btn-danger" onclick="window.AdminModules.notices.deleteNotice(\'' + n.id + '\')">🗑️</button>\
+              <button class="btn btn-sm btn-secondary" data-id="' + window.AdminAPI.escapeHtml(n.id) + '" onclick="window.AdminModules.notices.editNotice(this.dataset.id)">✏️ Edit</button>\
+              <button class="btn btn-sm btn-danger" data-id="' + window.AdminAPI.escapeHtml(n.id) + '" onclick="window.AdminModules.notices.deleteNotice(this.dataset.id)">🗑️</button>\
             </div>\
           </td>\
         </tr>';
@@ -116,16 +116,16 @@ window.AdminModules.notices = {
           <form id="notice-form">\
             <div class="form-group-dash">\
               <label for="notice-title">Notice Title / Headline *</label>\
-              <input type="text" id="notice-title" required value="' + (item?.title || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Admissions Open for Academic Year 2026-27" />\
+              <input type="text" id="notice-title" required value="' + window.AdminAPI.escapeHtml(item?.title || '') + '" placeholder="e.g. Admissions Open for Academic Year 2026-27" />\
             </div>\
             <div class="form-group-dash">\
               <label for="notice-detail">Additional Details (Optional)</label>\
-              <textarea id="notice-detail" rows="3" placeholder="Enter detailed announcement or instructions...">' + (item?.detail || '') + '</textarea>\
+              <textarea id="notice-detail" rows="3" placeholder="Enter detailed announcement or instructions...">' + window.AdminAPI.escapeHtml(item?.detail || '') + '</textarea>\
             </div>\
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="notice-date">Publish Date</label>\
-                <input type="date" id="notice-date" value="' + (item?.date || today) + '" />\
+                <input type="date" id="notice-date" value="' + window.AdminAPI.escapeHtml(item?.date || today) + '" />\
               </div>\
               <div class="form-group-dash" style="display:flex;align-items:center;gap:10px;margin-top:28px;">\
                 <input type="checkbox" id="notice-active" style="width:20px;height:20px;accent-color:var(--primary);cursor:pointer;" ' + (item?.is_active !== false ? 'checked' : '') + ' />\

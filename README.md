@@ -66,6 +66,7 @@ tgms-somaram/
 2. Navigate to the **SQL Editor** in your Supabase dashboard.
 3. Open the file [supabase_schema.sql](supabase_schema.sql), copy its contents, paste them into the SQL editor, and click **Run**.
    Then run [supabase_security_fix.sql](supabase_security_fix.sql) the same way. This is required: it creates the access rules.
+   Finally, run [supabase_rate_limits.sql](supabase_rate_limits.sql) the same way. It sets up shared login and contact form limits, plus photo upload limits.
 4. This script automatically creates:
    - `school_profiles` — Stores school content, principal details, faculty, and coordinates.
    - `notices` — Stores flash news, circulars, and announcements.
